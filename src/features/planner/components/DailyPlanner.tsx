@@ -56,6 +56,7 @@ import { checkInTime, downtimeRanges, type DowntimeRange } from '../../../app/li
 import { gridSegments, makeScale, type GridScale } from '../lib/gridScale';
 import { PlannerKey, readCompact, readShowCommutes, saveCompact, saveShowCommutes } from './PlannerKey';
 import { MonthGrid } from './MonthGrid';
+import { GettingStarted } from './GettingStarted';
 import { useProfile } from '../../../app/lib/ProfileContext';
 import { PROVIDER_LABELS } from '../../../app/lib/calendarFeeds';
 import { CATEGORY_LABELS, categoryColor, colors, withAlpha } from '../../../app/theme';
@@ -415,7 +416,7 @@ function BlockForm({
           slotProps={{ inputLabel: { shrink: true } }}
         />
       )}
-      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 2 }}>
         <TextField
           fullWidth
           label="Start Time"
@@ -472,12 +473,13 @@ function BlockForm({
                 <>
                   <ToggleButtonGroup
                     size="small"
+                    fullWidth
                     value={values.repeat.days}
                     onChange={(_, days: number[]) => setRepeat({ days: [...days].sort((a, b) => a - b) })}
                     aria-label="Days it repeats on"
                   >
                     {WEEKDAY_LETTERS.map((letter, day) => (
-                      <ToggleButton key={day} value={day} aria-label={WEEKDAY_NAMES[day]} sx={{ width: 40 }}>
+                      <ToggleButton key={day} value={day} aria-label={WEEKDAY_NAMES[day]} sx={{ flex: 1, minWidth: 0, maxWidth: 48, px: 0 }}>
                         {letter}
                       </ToggleButton>
                     ))}
@@ -506,7 +508,7 @@ function BlockForm({
                   </Select>
                 </FormControl>
               ) : (
-                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 2 }}>
                   <FormControl fullWidth size="small">
                     <InputLabel>Week</InputLabel>
                     <Select value={values.repeat.week_of_month} label="Week" onChange={(e) => setRepeat({ week_of_month: Number(e.target.value) as 1 | 2 | 3 | 4 | 5 })}>
@@ -521,7 +523,8 @@ function BlockForm({
                   </FormControl>
                 </Box>
               )}
-              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+              {/* Native date fields need about 150px; side by side they'd overflow a phone-width drawer. */}
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
                 <TextField
                   size="small"
                   label="From"
@@ -905,6 +908,7 @@ export function DailyPlanner() {
   const { user } = useAuth();
   // Week on wide screens, one day at a time on phones.
   const wide = useMediaQuery((t: Theme) => t.breakpoints.up('md'), { noSsr: true });
+  const phone = useMediaQuery((t: Theme) => t.breakpoints.down('sm'), { noSsr: true });
   const [viewMode, setViewMode] = useState<ViewMode>(wide ? 'week' : 'day');
   const { today, selectedDate, setSelectedDate } = useSelectedDay();
   const [timeBlocks, setTimeBlocks] = useState<TimeBlock[]>([]);
@@ -1367,10 +1371,13 @@ export function DailyPlanner() {
               setCompact(!compact);
               saveCompact(!compact);
             }}
+            aria-label="Compact view"
             sx={{ px: 1.5, gap: 0.75 }}
           >
             <DensitySmallOutlined fontSize="small" aria-hidden />
-            Compact
+            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+              Compact
+            </Box>
           </ToggleButton>
         )}
         <Button variant="contained" startIcon={<Add />} onClick={() => setAdding(emptyForm(viewMode === 'day' ? selectedDate : today))}>
@@ -1450,12 +1457,14 @@ export function DailyPlanner() {
         <Card sx={{ borderRadius: '16px' }}>
           <CardContent>
             {timeBlocks.length === 0 && (
-              <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', pb: 2 }}>
-                Nothing planned for this day. Click a time below to add a block.
-              </Typography>
+              <GettingStarted
+                title={isToday ? 'Nothing planned today' : 'Nothing planned for this day'}
+                onAddBlock={() => setAdding(emptyForm(selectedDate))}
+                calendarsLinked={calendarsLinked}
+              />
             )}
             <Box sx={{ display: 'flex' }}>
-              <HourLabels scale={scale} width={compact ? 56 : 80} small={compact} />
+              <HourLabels scale={scale} width={compact || phone ? 56 : 80} small={compact || phone} />
               <Box
                 data-day-column={selectedDate}
                 onClick={(e) => openAddAt(selectedDate, e)}
@@ -1487,6 +1496,15 @@ export function DailyPlanner() {
         </Card>
       ) : (
         <Card sx={{ borderRadius: '16px' }}>
+          {blocksByDate.size === 0 && (
+            <CardContent sx={{ pb: 0 }}>
+              <GettingStarted
+                title="Nothing planned this week"
+                onAddBlock={() => setAdding(emptyForm(isCurrentWeek ? today : weekDates[0]))}
+                calendarsLinked={calendarsLinked}
+              />
+            </CardContent>
+          )}
           <CardContent sx={{ overflowX: 'auto' }}>
             <Box sx={{ minWidth: compact ? 640 : 780 }}>
               <Box sx={{ display: 'flex' }}>

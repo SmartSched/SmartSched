@@ -1,9 +1,10 @@
-import { Box, ButtonBase, Card, Typography } from '@mui/material';
+import { Box, ButtonBase, Card, Typography, useMediaQuery, type Theme } from '@mui/material';
 import { format, parseISO } from 'date-fns';
 import { toMinutes, type TimeBlock } from '../../../app/lib/planner';
 import { categoryColor, colors } from '../../../app/theme';
 
 const SHOWN_PER_DAY = 3;
+const DOTS_PER_DAY = 4;
 
 function shortTime(time: string) {
   const minutes = toMinutes(time);
@@ -21,8 +22,79 @@ interface MonthGridProps {
   onOpenBlock: (block: TimeBlock) => void;
 }
 
+// Phones: seven labelled columns don't fit, so each day is one button with a coloured dot per block (up to four,
+// then "+n") that opens the day.
+function PhoneMonth({ dates, month, today, blocksByDate, onOpenDay }: Omit<MonthGridProps, 'onOpenBlock'>) {
+  return (
+    <Card>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', borderBottom: `1px solid ${colors.grey200}` }}>
+        {dates.slice(0, 7).map((date) => (
+          <Typography key={date} sx={{ py: 1, textAlign: 'center', fontSize: 12, fontWeight: 700, color: 'text.secondary' }}>
+            {format(parseISO(date), 'EEEEE')}
+          </Typography>
+        ))}
+      </Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' }}>
+        {dates.map((date, i) => {
+          const blocks = [...(blocksByDate.get(date) ?? [])].sort(
+            (a, b) => toMinutes(a.start_time) - toMinutes(b.start_time),
+          );
+          const inMonth = date.startsWith(month);
+          const isToday = date === today;
+          const more = blocks.length - DOTS_PER_DAY;
+          return (
+            <ButtonBase
+              key={date}
+              onClick={() => onOpenDay(date)}
+              aria-label={`Open ${format(parseISO(date), 'EEEE, MMMM d')}, ${blocks.length} ${blocks.length === 1 ? 'block' : 'blocks'}`}
+              sx={{
+                minWidth: 0,
+                minHeight: 64,
+                py: 0.75,
+                flexDirection: 'column',
+                justifyContent: 'flex-start',
+                gap: 0.5,
+                borderLeft: i % 7 ? `1px solid ${colors.grey200}` : 'none',
+                borderTop: i >= 7 ? `1px solid ${colors.grey200}` : 'none',
+                backgroundColor: inMonth ? colors.surface : colors.surfaceMuted,
+              }}
+            >
+              <Box
+                sx={{
+                  width: 26,
+                  height: 26,
+                  lineHeight: '26px',
+                  borderRadius: '50%',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  backgroundColor: isToday ? colors.accent600 : 'transparent',
+                  color: isToday ? colors.surface : inMonth ? 'text.primary' : 'text.secondary',
+                }}
+              >
+                {format(parseISO(date), 'd')}
+              </Box>
+              <Box aria-hidden sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '3px', px: 0.5 }}>
+                {blocks.slice(0, DOTS_PER_DAY).map((block) => (
+                  <Box key={block.id} sx={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: categoryColor(block.type) }} />
+                ))}
+              </Box>
+              {more > 0 && (
+                <Box aria-hidden sx={{ fontSize: 10, fontWeight: 700, color: colors.accent600, lineHeight: 1 }}>
+                  +{more}
+                </Box>
+              )}
+            </ButtonBase>
+          );
+        })}
+      </Box>
+    </Card>
+  );
+}
+
 // A month at a glance: the first few blocks of each day, and a way into the day for the rest.
 export function MonthGrid({ dates, month, today, blocksByDate, onOpenDay, onOpenBlock }: MonthGridProps) {
+  const phone = useMediaQuery((t: Theme) => t.breakpoints.down('sm'), { noSsr: true });
+  if (phone) return <PhoneMonth dates={dates} month={month} today={today} blocksByDate={blocksByDate} onOpenDay={onOpenDay} />;
   return (
     <Card sx={{ overflowX: 'auto' }}>
       <Box sx={{ minWidth: 700 }}>

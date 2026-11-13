@@ -52,7 +52,7 @@ export function YourData() {
 
   return (
     <Card sx={{ borderRadius: '16px' }}>
-      <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <CardContent sx={{ p: { xs: 2.5, sm: 3 }, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <Typography variant="h6" sx={{ fontWeight: 600 }}>
           Your data
         </Typography>

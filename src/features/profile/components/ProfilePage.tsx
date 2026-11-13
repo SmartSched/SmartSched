@@ -116,7 +116,7 @@ export function ProfilePage() {
       {error && <Alert severity="error">Couldn't load your profile: {error}</Alert>}
 
       <Card sx={{ borderRadius: '16px' }}>
-        <CardContent sx={{ p: 3 }}>
+        <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 2, flexWrap: 'wrap' }}>
             <Box>
               <Typography variant="h6" component="h2">

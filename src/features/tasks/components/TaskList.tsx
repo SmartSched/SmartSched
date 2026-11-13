@@ -1,4 +1,4 @@
-import { useMemo, useState, FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, FormEvent } from 'react';
 import {
   Card,
   CardContent,
@@ -27,7 +27,7 @@ import {
   Link as MuiLink,
 } from '@mui/material';
 import { Add, AutoAwesomeOutlined, Close, EditOutlined, DeleteOutline, ExpandLess, ExpandMore } from '@mui/icons-material';
-import { Link as RouterLink, useNavigate } from 'react-router';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import { startWaking, untilAwake, useWakeState } from '../../../app/lib/wake';
 import { WakeProgress } from '../../../shared/components/WakeProgress';
 import { addDays, format, parseISO } from 'date-fns';
@@ -384,6 +384,18 @@ export function TaskList() {
     setLoadingSuggestion(false);
   }
 };
+
+// "Suggest a plan" on an empty day links here as /schedule?suggest=1: ask once the tasks have loaded, then
+// drop the parameter so a reload doesn't ask again.
+const [searchParams, setSearchParams] = useSearchParams();
+const suggestFromLink = useRef(searchParams.get('suggest') === '1');
+useEffect(() => {
+  if (!suggestFromLink.current || loading || !user) return;
+  suggestFromLink.current = false;
+  setSearchParams({}, { replace: true });
+  handleSuggestPlan();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [loading, user]);
 
 // Takes one block out of an option before it's chosen.
 const removeSuggestedBlock = (planId: string, blockIndex: number) => {

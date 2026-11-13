@@ -73,7 +73,7 @@ export function TravelTimes() {
 
   return (
     <Card sx={{ borderRadius: '16px' }}>
-      <CardContent sx={{ p: 3 }}>
+      <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
         <Typography variant="h6" sx={{ fontWeight: 600 }}>
           Travel times
         </Typography>
@@ -95,7 +95,7 @@ export function TravelTimes() {
               placeholder="Add a place"
               value={newPlace}
               onChange={(e) => setNewPlace(e.target.value)}
-              sx={{ width: 160 }}
+              sx={{ width: { xs: 140, sm: 160 } }}
             />
             <Button type="submit" size="small" disabled={!newPlace.trim()}>
               Add
@@ -108,7 +108,7 @@ export function TravelTimes() {
             const key = pairKey(a, b);
             return (
               <Box key={key} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Typography variant="body2" sx={{ flex: 1 }}>
+                <Typography variant="body2" sx={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
                   {placeLabel(a)} ↔ {placeLabel(b)}
                 </Typography>
                 <TextField
@@ -121,7 +121,7 @@ export function TravelTimes() {
                     setSavedMessage(false);
                   }}
                   slotProps={{ htmlInput: { min: 1, max: 240, 'aria-label': `Minutes between ${a} and ${b}` } }}
-                  sx={{ width: 90 }}
+                  sx={{ width: 80, flexShrink: 0 }}
                 />
                 <Typography variant="body2" color="text.secondary">
                   min
@@ -136,7 +136,7 @@ export function TravelTimes() {
             {error}
           </Typography>
         )}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 2, flexWrap: 'wrap' }}>
           <Button variant="contained" onClick={handleSave} disabled={saving}>
             {saving ? 'Saving...' : 'Save travel times'}
           </Button>

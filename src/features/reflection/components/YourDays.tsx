@@ -251,12 +251,15 @@ export function MonthBlanket({ today, version, onPick }: { today: string; versio
             borderRadius: '14px',
             backgroundColor: colors.accent100,
             display: 'grid',
-            gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-            gap: { xs: 0.75, sm: 1.25 },
+            // Phones: three panels over two, so the squares stay big enough to see. Wider: all five in a row.
+            gridTemplateColumns: { xs: 'repeat(6, minmax(0, 1fr))', sm: 'repeat(5, minmax(0, 1fr))' },
+            gap: { xs: 1, sm: 1.25 },
           }}
         >
           {SECTIONS.map((s, i) => (
-            <MiniPanel key={s.key} section={s} days={days} today={today} index={i} onOpen={() => setOpen(i)} />
+            <Box key={s.key} sx={{ minWidth: 0, gridColumn: { xs: i === 3 ? '2 / span 2' : 'span 2', sm: 'auto' } }}>
+              <MiniPanel section={s} days={days} today={today} index={i} onOpen={() => setOpen(i)} />
+            </Box>
           ))}
         </Box>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.25 }}>

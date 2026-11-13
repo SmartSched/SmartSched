@@ -1,4 +1,4 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useEffect, useRef, useState, FormEvent } from 'react';
 import { Alert, Box, Button, Card, CardContent, Collapse, IconButton, Link, TextField, Typography } from '@mui/material';
 import { DeleteOutline, Sync } from '@mui/icons-material';
 import { formatDistanceToNow, parseISO } from 'date-fns';
@@ -11,6 +11,7 @@ const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 // Google Calendar and Outlook, linked through their private iCal link. Their events show in the planner as
 // busy time, and suggested plans work around them. They're read-only here: changes are made in the calendar.
 export function LinkedCalendars() {
+  const cardRef = useRef<HTMLDivElement>(null);
   const [feeds, setFeeds] = useState<CalendarFeed[] | null>(null);
   const [link, setLink] = useState('');
   const [adding, setAdding] = useState(false);
@@ -70,9 +71,14 @@ export function LinkedCalendars() {
     }
   };
 
+  // "Link a calendar" on an empty day comes here as /profile#linked-calendars.
+  useEffect(() => {
+    if (window.location.hash === '#linked-calendars') cardRef.current?.scrollIntoView({ block: 'start' });
+  }, []);
+
   return (
-    <Card sx={{ borderRadius: '16px' }}>
-      <CardContent sx={{ p: 3 }}>
+    <Card ref={cardRef} id="linked-calendars" sx={{ borderRadius: '16px', scrollMarginTop: 80 }}>
+      <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
         <Typography variant="h6" sx={{ fontWeight: 600 }}>
           Linked calendars
         </Typography>
@@ -98,7 +104,7 @@ export function LinkedCalendars() {
                     {feed.last_synced_at ? ` · synced ${formatDistanceToNow(parseISO(feed.last_synced_at), { addSuffix: true })}` : ''}
                   </Typography>
                   {feed.last_error && (
-                    <Typography variant="caption" color="error" component="div">
+                    <Typography variant="caption" color="error" component="div" sx={{ overflowWrap: 'anywhere' }}>
                       {feed.last_error}
                     </Typography>
                   )}

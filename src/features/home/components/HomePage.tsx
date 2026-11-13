@@ -14,6 +14,7 @@ import { readLeftBlocks, saveLeftBlocks } from '../../../app/lib/leftBlocks';
 import { placeLabel } from '../../../app/lib/places';
 import { CATEGORY_LABELS, categoryColor, colors } from '../../../app/theme';
 import { EmptyState, ListSkeleton } from '../../../shared/components/States';
+import { GettingStarted } from '../../planner/components/GettingStarted';
 import { TimeSpentDialog } from '../../tasks/components/TimeSpentDialog';
 import { useHomeDashboard } from '../hooks/useHomeDashboard';
 import { useCurrentTime } from '../../../shared/hooks/useCurrentTime';
@@ -344,11 +345,9 @@ export function HomePage() {
                 action={<Button variant="outlined" onClick={() => reload()}>Try again</Button>}
               />
             ) : todayBlocks.length === 0 ? (
-              <EmptyState
-                title="Nothing planned today"
-                body="Add classes, work and study time in the planner."
-                action={<Button variant="contained" component={Link} to="/planner">Open planner</Button>}
-              />
+              <Box sx={{ px: { xs: 2, sm: 3 }, pt: 1 }}>
+                <GettingStarted title="Nothing planned today" />
+              </Box>
             ) : (
               <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0 }}>
                 {todayBlocks.map((block) => {

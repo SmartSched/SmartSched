@@ -23,7 +23,7 @@ export function AppearanceSettings() {
 
   return (
     <Card>
-      <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+      <CardContent sx={{ p: { xs: 2.5, sm: 3 }, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
         <Typography variant="h6" component="h2">
           Appearance
         </Typography>
@@ -39,14 +39,14 @@ export function AppearanceSettings() {
             aria-labelledby="theme-label"
             size="small"
           >
-            <ToggleButton value="light" sx={{ gap: 0.75, px: 2 }}>
-              <LightModeOutlined fontSize="small" /> Light
+            <ToggleButton value="light" sx={{ gap: 0.75, px: { xs: 1.5, sm: 2 }, whiteSpace: 'nowrap' }}>
+              <LightModeOutlined fontSize="small" sx={{ display: { xs: 'none', sm: 'block' } }} /> Light
             </ToggleButton>
-            <ToggleButton value="dark" sx={{ gap: 0.75, px: 2 }}>
-              <DarkModeOutlined fontSize="small" /> Dark
+            <ToggleButton value="dark" sx={{ gap: 0.75, px: { xs: 1.5, sm: 2 }, whiteSpace: 'nowrap' }}>
+              <DarkModeOutlined fontSize="small" sx={{ display: { xs: 'none', sm: 'block' } }} /> Dark
             </ToggleButton>
-            <ToggleButton value="system" sx={{ gap: 0.75, px: 2 }}>
-              <SettingsBrightnessOutlined fontSize="small" /> Match device
+            <ToggleButton value="system" sx={{ gap: 0.75, px: { xs: 1.5, sm: 2 }, whiteSpace: 'nowrap' }}>
+              <SettingsBrightnessOutlined fontSize="small" sx={{ display: { xs: 'none', sm: 'block' } }} /> Match device
             </ToggleButton>
           </ToggleButtonGroup>
         </Box>
