@@ -7,7 +7,7 @@ import { useAuth } from '../../../app/lib/AuthContext';
 import { useProfile } from '../../../app/lib/ProfileContext';
 import { CalendarImage } from '../../survey/components/SurveyPage';
 import { TravelTimes } from '../../planner/components/TravelTimes';
-import { YourData } from '../../planner/components/YourData';
+import { YourData } from './YourData';
 import { AppearanceSettings } from './AppearanceSettings';
 import { LinkedCalendars } from './LinkedCalendars';
 import { avatarFromFile } from '../lib/avatarImage';

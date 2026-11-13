@@ -71,6 +71,7 @@ export function LandingPage() {
             Smart<span style={{ color: colors.accent600 }}>Sched</span>
           </Typography>
           <Stack direction="row" spacing={{ xs: 0.5, sm: 1.5 }} alignItems="center">
+            <Button component={Link} to="/how-to-try" color="inherit" sx={{ color: colors.textPrimary, px: { xs: 1, sm: 1.5 } }}>How to try it</Button>
             <Button component={Link} to="/auth" color="inherit" sx={{ color: colors.textPrimary, px: { xs: 1, sm: 1.5 } }}>Log in</Button>
             <Button component={Link} to="/auth" variant="contained" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>Get started</Button>
           </Stack>

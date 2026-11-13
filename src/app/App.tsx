@@ -16,7 +16,7 @@ import {
   type Theme,
 } from '@mui/material';
 import { BrowserRouter, Routes, Route, Link, NavLink, useNavigate, Navigate, useLocation } from 'react-router';
-import { CalendarMonthOutlined, ChecklistOutlined, Logout, NightsStayOutlined, PersonOutline, WbSunnyOutlined } from '@mui/icons-material';
+import { CalendarMonthOutlined, ChecklistOutlined, HelpOutline, Logout, NightsStayOutlined, PersonOutline, WbSunnyOutlined } from '@mui/icons-material';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import { ProfileProvider, useProfile } from './lib/ProfileContext';
 import { needsConsent } from './lib/consent';
@@ -24,7 +24,7 @@ import { colors } from './theme';
 import { AppearanceProvider } from './lib/AppearanceContext';
 import { HomePage } from '../features/home/components/HomePage';
 import { SurveyPage } from '../features/survey/components/SurveyPage';
-import { ConsentPage } from '../features/planner/components/ConsentPage';
+import { ConsentPage } from '../features/profile/components/ConsentPage';
 import { ProfilePage } from '../features/profile/components/ProfilePage';
 import { TaskList } from '../features/tasks/components/TaskList';
 import { DailyPlanner } from '../features/planner/components/DailyPlanner';
@@ -36,6 +36,7 @@ import { Blob } from '../shared/juice/Blob';
 import { FeedbackButton } from '../shared/components/FeedbackButton';
 import { useJuicePrefs } from '../shared/juice/prefs';
 import { LandingPage } from '../features/landing/components/LandingPage';
+import { HowToTryPage } from '../features/guide/components/HowToTryPage';
 
 const NAV_LINKS = [
   { to: '/', label: 'Today', icon: <WbSunnyOutlined /> },
@@ -130,6 +131,12 @@ function AccountMenu() {
             <PersonOutline fontSize="small" />
           </ListItemIcon>
           Profile and settings
+        </MenuItem>
+        <MenuItem component={Link} to="/how-to-try" onClick={() => setAnchor(null)}>
+          <ListItemIcon>
+            <HelpOutline fontSize="small" />
+          </ListItemIcon>
+          How to try SmartSched
         </MenuItem>
         <MenuItem
           onClick={async () => {
@@ -279,6 +286,7 @@ function AppShell() {
           <Routes>
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/how-to-try" element={<HowToTryPage />} />
             <Route path="/" element={<RootPage />} />
             <Route path="/schedule" element={<RequireAuth><TaskList /></RequireAuth>} />
             <Route path="/planner" element={<RequireAuth><DailyPlanner /></RequireAuth>} />
