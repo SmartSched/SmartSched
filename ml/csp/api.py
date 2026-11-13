@@ -110,7 +110,7 @@ def user_history(request: HistoryRequest, x_api_key: str | None = Header(default
     like any preference JSON, since the app saves it as the user's preferences)."""
     check_key(x_api_key)
     try:
-        rules, _ = clean(history.rules(request.rows))
-        return {"bundle": history.bundle(request.rows), "rules": rules}
+        rules, problems = clean(history.rules(request.rows))
+        return {"bundle": history.bundle(request.rows), "rules": rules, "problems": problems}
     except (KeyError, TypeError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=f"Invalid history rows: {exc!r}") from exc

@@ -67,6 +67,19 @@ describe("encryptRows", () => {
     expect(row.title).toBe("Essay");
   });
 
+  it("encrypts a preference refresh's JSON but not its source or problems", () => {
+    const prefs = { summary: "Evenings.", preferences: [], adjustments: [] };
+    const out = encryptRows(
+      "preference_refreshes",
+      { source: "model", model_version: "qwen-lora-v1", preferences: prefs, problems: ["x"] },
+      KEY,
+    );
+    expect(isEncrypted(out.preferences)).toBe(true);
+    expect(decryptValue(out.preferences, KEY)).toEqual(prefs);
+    expect(out.source).toBe("model");
+    expect(out.problems).toEqual(["x"]);
+  });
+
   it("leaves tables with nothing to encrypt alone", () => {
     const row = { provider: "google" };
     expect(encryptRows("unknown_table", row, KEY)).toBe(row);

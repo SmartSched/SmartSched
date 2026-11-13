@@ -1154,6 +1154,13 @@ async function refreshPreferences(req, clock) {
         "survey, survey_updated_at, scheduler_preferences, preferences_updated_at",
       );
     if (error) throw error;
+    if (data[0])
+      await logRefresh(req, {
+        source: "rules",
+        model_version: PREFERENCES_VERSION,
+        preferences: result.rules,
+        problems: result.problems,
+      });
     if (process.env.MODEL_URL && data[0]) {
       preferencesFromModel(req, result.bundle, data[0].survey).catch((err) =>
         console.error("Model refresh failed", err),
@@ -1178,16 +1185,36 @@ async function preferencesFromModel(req, bundle, survey) {
     console.error("Could not summarize learning events", err);
     return;
   }
-  const reply = await askModel(bundle, survey, behavior);
-  if (!reply) return;
+  const reply = await askModel(bundle, survey, behavior).catch((err) => {
+    console.error("Model request failed", err);
+    return null;
+  });
+  const version =
+    typeof reply?.version === "string" && /^[\w.-]{1,80}$/.test(reply.version)
+      ? reply.version
+      : null;
+  const seconds = Number.isFinite(reply?.seconds) ? reply.seconds : null;
+  if (!reply) {
+    await logRefresh(req, {
+      source: "fallback",
+      problems: ["no reply from the model"],
+    });
+    return;
+  }
   if (
     !reply.parsed ||
     reply.fallback ||
     !isValidPreferenceJson(reply.prefs) ||
-    typeof reply.version !== "string" ||
-    !/^[\w.-]{1,80}$/.test(reply.version)
+    !version
   ) {
     console.warn("Model reply not usable, keeping the rules", reply.problems);
+    await logRefresh(req, {
+      source: "fallback",
+      model_version: version,
+      preferences: isValidPreferenceJson(reply.prefs) ? reply.prefs : null,
+      problems: reply.problems,
+      model_seconds: seconds,
+    });
     return;
   }
   const { error } = await req.supabase
@@ -1195,14 +1222,38 @@ async function preferencesFromModel(req, bundle, survey) {
     .update({
       scheduler_preferences: reply.prefs,
       preferences_updated_at: new Date().toISOString(),
-      preference_model_version: reply.version,
+      preference_model_version: version,
     })
     .eq("id", req.userId);
-  if (error) console.error("Could not save the model preferences", error);
-  else
-    console.log(
-      `Model preferences saved (${reply.version}, ${reply.seconds}s)`,
-    );
+  if (error) {
+    console.error("Could not save the model preferences", error);
+    return;
+  }
+  console.log(`Model preferences saved (${version}, ${seconds}s)`);
+  await logRefresh(req, {
+    source: "model",
+    model_version: version,
+    preferences: reply.prefs,
+    problems: reply.problems,
+    model_seconds: seconds,
+  });
+}
+
+// #30 One preference_refreshes row per refresh: where the preferences came from and what clean() fixed.
+// Best effort, like the other logs: a failed write never undoes the refresh.
+async function logRefresh(req, row) {
+  const problems = Array.isArray(row.problems)
+    ? row.problems.filter((p) => typeof p === "string").slice(0, 50)
+    : [];
+  const { error } = await req.supabase.from("preference_refreshes").insert({
+    user_id: req.userId,
+    source: row.source,
+    model_version: row.model_version ?? null,
+    preferences: row.preferences ?? null,
+    problems,
+    model_seconds: row.model_seconds ?? null,
+  });
+  if (error) console.error("Could not log the preference refresh", error);
 }
 
 // What the preferences are read from, for checking the data.

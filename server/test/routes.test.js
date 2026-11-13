@@ -1082,6 +1082,7 @@ describe("POST /api/schedule/accept", () => {
 function fakeScheduler({
   rules = { summary: "From the rules.", preferences: [], adjustments: [] },
   historyStatus = 200,
+  problems,
 } = {}) {
   const calendar = {
     blocks: [
@@ -1091,7 +1092,7 @@ function fakeScheduler({
   };
   const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) =>
     url.endsWith("/history")
-      ? new Response(JSON.stringify({ bundle: "TODAY: ...", rules }), {
+      ? new Response(JSON.stringify({ bundle: "TODAY: ...", rules, problems }), {
           status: historyStatus,
         })
       : new Response(
@@ -1116,6 +1117,15 @@ function fakeScheduler({
 }
 
 // The profile update a refresh makes, if any.
+// The rows written to preference_refreshes (#30), in order.
+function refreshLogs() {
+  return fake.state.queries
+    .filter((q) => q.table === "preference_refreshes")
+    .flatMap((q) => q.calls)
+    .filter(([method]) => method === "insert")
+    .map(([, row]) => row);
+}
+
 function savedPreferenceUpdate() {
   return callsOn("profiles").find(
     ([method, row]) => method === "update" && "scheduler_preferences" in row,
@@ -1261,6 +1271,71 @@ describe("preference refresh", () => {
     expect(savedPreferenceUpdate()).toMatchObject({
       preference_model_version: "rules-v1",
     });
+  });
+
+  it("logs the rules' JSON and what clean() fixed", async () => {
+    const rules = {
+      summary: "From the rules.",
+      preferences: [],
+      adjustments: [],
+    };
+    fake.state.results = [
+      ...Array(5).fill({ data: [], error: null }),
+      { data: [{ scheduler_preferences: rules }], error: null },
+    ];
+    fakeScheduler({ rules, problems: ["preferences[0]: bad source", 7] });
+    expect(
+      (
+        await request(app)
+          .post("/api/preferences/refresh")
+          .set(AUTH)
+          .send({ now: "2026-10-22T12:00", tzOffset: 420 })
+      ).status,
+    ).toBe(200);
+    expect(refreshLogs()).toEqual([
+      {
+        user_id: "user-1",
+        source: "rules",
+        model_version: "rules-v1",
+        preferences: rules,
+        problems: ["preferences[0]: bad source"],
+        model_seconds: null,
+      },
+    ]);
+  });
+
+  it("logs nothing when the refresh didn't save", async () => {
+    fakeScheduler({ historyStatus: 500 });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(
+      (
+        await request(app)
+          .post("/api/preferences/refresh")
+          .set(AUTH)
+          .send({ now: "2026-10-22T12:00", tzOffset: 420 })
+      ).status,
+    ).toBe(502);
+    expect(refreshLogs()).toEqual([]);
+  });
+
+  it("still answers when the log can't be written", async () => {
+    const rules = { summary: "x", preferences: [], adjustments: [] };
+    fake.state.results = [
+      ...Array(5).fill({ data: [], error: null }),
+      { data: [{ scheduler_preferences: rules }], error: null },
+      { data: null, error: { message: "no table" } },
+    ];
+    fakeScheduler({ rules });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(
+      (
+        await request(app)
+          .post("/api/preferences/refresh")
+          .set(AUTH)
+          .send({ now: "2026-10-22T12:00", tzOffset: 420 })
+      ).status,
+    ).toBe(200);
+    expect(refreshLogs()).toHaveLength(1);
   });
 
   it("is skipped on a survey save without the clock", async () => {
@@ -1709,6 +1784,16 @@ describe("the preference model", () => {
 
     await vi.waitFor(() => expect(modelUpdates()).toHaveLength(1));
     expect(modelUpdates()[0][1].scheduler_preferences).toEqual(modelPrefs);
+    await vi.waitFor(() => expect(refreshLogs()).toHaveLength(2));
+    expect(refreshLogs()[0]).toMatchObject({ source: "rules" });
+    expect(refreshLogs()[1]).toEqual({
+      user_id: "user-1",
+      source: "model",
+      model_version: "qwen-lora-v1",
+      preferences: modelPrefs,
+      problems: [],
+      model_seconds: 40,
+    });
     const [url, init] = fetchSpy.mock.calls.find(([u]) =>
       u.endsWith("/gradio_api/call/prefs"),
     );
@@ -1745,6 +1830,40 @@ describe("the preference model", () => {
       ),
     );
     await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(modelUpdates()).toHaveLength(0);
+    expect(refreshLogs()[1]).toEqual({
+      user_id: "user-1",
+      source: "fallback",
+      model_version: "qwen-lora-v1",
+      preferences: null,
+      problems: ["reply is not JSON"],
+      model_seconds: 30,
+    });
+  });
+
+  it("logs a fallback when the model can't be reached", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) =>
+      url.endsWith("/history")
+        ? new Response(
+            JSON.stringify({ bundle: "TODAY: 2026-10-22 Thu", rules }),
+            { status: 200 },
+          )
+        : new Response("busy", { status: 503 }),
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(
+      (await request(app).post("/api/preferences/refresh").set(AUTH).send(BODY))
+        .status,
+    ).toBe(200);
+    await vi.waitFor(() => expect(refreshLogs()).toHaveLength(2));
+    expect(refreshLogs()[1]).toEqual({
+      user_id: "user-1",
+      source: "fallback",
+      model_version: null,
+      preferences: null,
+      problems: ["no reply from the model"],
+      model_seconds: null,
+    });
     expect(modelUpdates()).toHaveLength(0);
   });
 

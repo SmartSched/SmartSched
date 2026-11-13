@@ -22,6 +22,10 @@ When a user has at least 10 new learning events since the last preference update
 
 The Hugging Face request is started after the rule preferences are saved and is not awaited by schedule suggestion or manual refresh responses. It receives the survey plus a 90-day aggregate: study hour/day counts, mean session length, estimate-vs-actual ratios by task type, accepted-plan count, move/delete rates, and completion timing. A true acceptance rate is intentionally omitted until rejected suggestions are logged too. It never receives raw event history or task text. If Hugging Face, aggregation, or validation fails, the previously saved valid preferences remain in use.
 
+## Refresh log
+
+Every refresh adds a `preference_refreshes` row (owner-only RLS, cascades from `profiles`): `source` is `rules` (the rules' JSON, saved straight away), `model` (the model's reply, saved over it in the background) or `fallback` (the model was asked but its reply wasn't used, or it didn't answer), plus the version, the preference JSON (encrypted), what `clean()` fixed, and the model's seconds. `node scripts/choice-stats.js` (in `server/`, service-role key) prints how often option 1/2/3 and each style is picked per preference version.
+
 ## Preference JSON schema
 
 `profiles.scheduler_preferences` is a JSON object with `summary`, `preferences`, and `adjustments` arrays. Preferences may be `activity_window`, `session_length`, `daily_load`, `min_gap`, `protect_time`, `deadline_buffer`, or `distribution`. Adjustments are `estimate_multiplier` entries keyed by task type. The full canonical schema and Python-side cleaner are in `ml/prefs/schema.py`; Node validates the outer shape, kinds, and numeric bounds before saving model output.

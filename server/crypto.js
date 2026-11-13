@@ -25,6 +25,7 @@ export const ENCRYPTED_COLUMNS = {
   schedule_events: ["details"],
   user_learning_events: ["data"],
   calendar_feeds: ["url"],
+  preference_refreshes: ["preferences"],
 };
 
 // The key, or null when ENCRYPTION_KEY isn't set (the tests). index.js refuses to start without one.
