@@ -27,9 +27,18 @@ interface MonthGridProps {
 function PhoneMonth({ dates, month, today, blocksByDate, onOpenDay }: Omit<MonthGridProps, 'onOpenBlock'>) {
   return (
     <Card>
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', borderBottom: `1px solid ${colors.grey200}` }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+          borderBottom: `1px solid ${colors.grey200}`,
+        }}
+      >
         {dates.slice(0, 7).map((date) => (
-          <Typography key={date} sx={{ py: 1, textAlign: 'center', fontSize: 12, fontWeight: 700, color: 'text.secondary' }}>
+          <Typography
+            key={date}
+            sx={{ py: 1, textAlign: 'center', fontSize: 12, fontWeight: 700, color: 'text.secondary' }}
+          >
             {format(parseISO(date), 'EEEEE')}
           </Typography>
         ))}
@@ -73,9 +82,15 @@ function PhoneMonth({ dates, month, today, blocksByDate, onOpenDay }: Omit<Month
               >
                 {format(parseISO(date), 'd')}
               </Box>
-              <Box aria-hidden sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '3px', px: 0.5 }}>
+              <Box
+                aria-hidden
+                sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '3px', px: 0.5 }}
+              >
                 {blocks.slice(0, DOTS_PER_DAY).map((block) => (
-                  <Box key={block.id} sx={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: categoryColor(block.type) }} />
+                  <Box
+                    key={block.id}
+                    sx={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: categoryColor(block.type) }}
+                  />
                 ))}
               </Box>
               {more > 0 && (
@@ -94,13 +109,23 @@ function PhoneMonth({ dates, month, today, blocksByDate, onOpenDay }: Omit<Month
 // A month at a glance: the first few blocks of each day, and a way into the day for the rest.
 export function MonthGrid({ dates, month, today, blocksByDate, onOpenDay, onOpenBlock }: MonthGridProps) {
   const phone = useMediaQuery((t: Theme) => t.breakpoints.down('sm'), { noSsr: true });
-  if (phone) return <PhoneMonth dates={dates} month={month} today={today} blocksByDate={blocksByDate} onOpenDay={onOpenDay} />;
+  if (phone)
+    return <PhoneMonth dates={dates} month={month} today={today} blocksByDate={blocksByDate} onOpenDay={onOpenDay} />;
   return (
     <Card sx={{ overflowX: 'auto' }}>
       <Box sx={{ minWidth: 700 }}>
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', borderBottom: `1px solid ${colors.grey200}` }}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+            borderBottom: `1px solid ${colors.grey200}`,
+          }}
+        >
           {dates.slice(0, 7).map((date) => (
-            <Typography key={date} sx={{ py: 1, textAlign: 'center', fontSize: 12, fontWeight: 700, color: 'text.secondary' }}>
+            <Typography
+              key={date}
+              sx={{ py: 1, textAlign: 'center', fontSize: 12, fontWeight: 700, color: 'text.secondary' }}
+            >
               {format(parseISO(date), 'EEE')}
             </Typography>
           ))}
@@ -163,11 +188,23 @@ export function MonthGrid({ dates, month, today, blocksByDate, onOpenDay, onOpen
                       '&:hover': { backgroundColor: categoryColor(block.type) + '33' },
                     }}
                   >
-                    <Box aria-hidden sx={{ width: 6, height: 6, borderRadius: '50%', flexShrink: 0, backgroundColor: categoryColor(block.type) }} />
+                    <Box
+                      aria-hidden
+                      sx={{
+                        width: 6,
+                        height: 6,
+                        borderRadius: '50%',
+                        flexShrink: 0,
+                        backgroundColor: categoryColor(block.type),
+                      }}
+                    />
                     <Box component="span" sx={{ color: 'text.secondary', flexShrink: 0 }}>
                       {shortTime(block.start_time)}
                     </Box>
-                    <Box component="span" sx={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <Box
+                      component="span"
+                      sx={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                    >
                       {block.task?.title ?? block.activity}
                     </Box>
                   </ButtonBase>
@@ -175,7 +212,13 @@ export function MonthGrid({ dates, month, today, blocksByDate, onOpenDay, onOpen
                 {more > 0 && (
                   <ButtonBase
                     onClick={() => onOpenDay(date)}
-                    sx={{ justifyContent: 'flex-start', px: 0.5, fontSize: 12, fontWeight: 600, color: colors.accent600 }}
+                    sx={{
+                      justifyContent: 'flex-start',
+                      px: 0.5,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: colors.accent600,
+                    }}
                   >
                     {more} more
                   </ButtonBase>

@@ -20,8 +20,7 @@ describe("demoWeek", () => {
     for (const b of week.blocks) (byDate[b.date] ??= []).push(b);
     for (const blocks of Object.values(byDate)) {
       const sorted = [...blocks].sort((a, b) => a.start_time.localeCompare(b.start_time));
-      for (let i = 1; i < sorted.length; i++)
-        expect(sorted[i].start_time >= sorted[i - 1].end_time).toBe(true);
+      for (let i = 1; i < sorted.length; i++) expect(sorted[i].start_time >= sorted[i - 1].end_time).toBe(true);
     }
   });
 

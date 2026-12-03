@@ -19,8 +19,8 @@ const STEPS: { title: string; body: ReactNode }[] = [
     title: 'Log in',
     body: (
       <>
-        Sign up with an email you can check, or <InApp to="/auth">log in</InApp> if you already have an account. You
-        can use a made-up name.
+        Sign up with an email you can check, or <InApp to="/auth">log in</InApp> if you already have an account. You can
+        use a made-up name.
       </>
     ),
   },
@@ -53,7 +53,7 @@ const STEPS: { title: string; body: ReactNode }[] = [
   },
   {
     title: 'Suggest a plan',
-    body: 'On Tasks, Suggest a plan shows up to three ways to fit the tasks around your week. You can take out any session you don\'t want, then choose one. The sessions appear in the planner, where you can drag or delete them. The first plan can take a minute while the planner starts up.',
+    body: "On Tasks, Suggest a plan shows up to three ways to fit the tasks around your week. You can take out any session you don't want, then choose one. The sessions appear in the planner, where you can drag or delete them. The first plan can take a minute while the planner starts up.",
   },
   {
     title: 'Check things off',
@@ -104,7 +104,10 @@ export function HowToTryPage() {
 
       <Card>
         <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
-          <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+          <Box
+            component="ol"
+            sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 2.5 }}
+          >
             {STEPS.map((step, i) => (
               <Box component="li" key={step.title} sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
                 <Box

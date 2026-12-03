@@ -4,12 +4,7 @@
 //
 // Everything is relative to `today` (YYYY-MM-DD, the machine's local date) so the week is always the current
 // one: Monday to Sunday around today. Rows go through the same validation as the API.
-import {
-  validateRatings,
-  validateSleepTimes,
-  validateSurvey,
-  validateTimeBlock,
-} from "./validation.js";
+import { validateRatings, validateSleepTimes, validateSurvey, validateTimeBlock } from "./validation.js";
 
 export function addDays(date, days) {
   const d = new Date(`${date}T00:00:00Z`);
@@ -49,7 +44,15 @@ const WEEKLY = [
   { days: [5], activity: "Library desk shift", start: "10:00", end: "14:00", type: "work", location: "work" },
   // Meals and the rest
   { days: [0, 1, 2, 3, 4], activity: "Lunch", start: "12:30", end: "13:15", type: "meal", location: null },
-  { days: [0, 1, 2, 3, 4, 5, 6], activity: "Dinner", start: "18:30", end: "19:15", type: "meal", location: null, skip: [1, 3] },
+  {
+    days: [0, 1, 2, 3, 4, 5, 6],
+    activity: "Dinner",
+    start: "18:30",
+    end: "19:15",
+    type: "meal",
+    location: null,
+    skip: [1, 3],
+  },
   { days: [0, 2, 4], activity: "Gym", start: "17:00", end: "18:00", type: "personal", location: "gym" },
   { days: [6], activity: "Call home", start: "11:00", end: "12:00", type: "personal", location: null },
 ];
@@ -59,10 +62,31 @@ const TASKS = [
   { title: "Psych reading: chapter 7", type: "homework", priority: "medium", due: [2, "09:30"], estimate: 60 },
   { title: "Calculus problem set 9", type: "homework", priority: "high", due: [3, "23:59"], estimate: 120 },
   { title: "Data Structures midterm", type: "exam", priority: "high", due: [6, "11:00"], estimate: 240 },
-  { title: "Linked list project", type: "project", priority: "medium", due: [10, "23:59"], estimate: 300, description: "Implement and test a doubly linked list." },
+  {
+    title: "Linked list project",
+    type: "project",
+    priority: "medium",
+    due: [10, "23:59"],
+    estimate: 300,
+    description: "Implement and test a doubly linked list.",
+  },
   { title: "Email advisor about spring classes", type: "work", priority: "low", due: [4, "17:00"], estimate: 15 },
-  { title: "Calculus problem set 8", type: "homework", priority: "high", due: [-3, "23:59"], estimate: 120, done: { spent: 135, daysAgo: 4 } },
-  { title: "Psych reading: chapter 6", type: "homework", priority: "medium", due: [-2, "09:30"], estimate: 60, done: { spent: 50, daysAgo: 3 } },
+  {
+    title: "Calculus problem set 8",
+    type: "homework",
+    priority: "high",
+    due: [-3, "23:59"],
+    estimate: 120,
+    done: { spent: 135, daysAgo: 4 },
+  },
+  {
+    title: "Psych reading: chapter 6",
+    type: "homework",
+    priority: "medium",
+    due: [-2, "09:30"],
+    estimate: 60,
+    done: { spent: 50, daysAgo: 3 },
+  },
 ];
 
 // Two past evenings, with sleep times.
@@ -112,9 +136,7 @@ export function demoWeek(today) {
     estimated_time: t.estimate,
     completed: Boolean(t.done),
     time_spent: t.done?.spent ?? 0,
-    completed_at: t.done
-      ? new Date(now.getTime() - t.done.daysAgo * 86_400_000).toISOString()
-      : null,
+    completed_at: t.done ? new Date(now.getTime() - t.done.daysAgo * 86_400_000).toISOString() : null,
   }));
 
   const sessions = (taskIds) =>

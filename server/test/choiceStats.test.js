@@ -58,9 +58,7 @@ describe("choiceStats", () => {
 
   it("prints a table per version", () => {
     const text = formatChoiceStats(
-      choiceStats([pick("a", "2026-11-15T10:00:00Z", 0)], [
-        refresh("a", "2026-11-14T10:00:00Z", "rules", "rules-v1"),
-      ]),
+      choiceStats([pick("a", "2026-11-15T10:00:00Z", 0)], [refresh("a", "2026-11-14T10:00:00Z", "rules", "rules-v1")]),
     );
     expect(text).toContain("rules-v1: 1 pick(s) from 1 user(s)");
     expect(text).toContain("1: 1 (100%)");

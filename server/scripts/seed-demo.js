@@ -31,11 +31,10 @@ if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
   console.error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in server/.env");
   process.exit(1);
 }
-const admin = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY,
-  { auth: { persistSession: false }, realtime: { transport: ws } },
-);
+const admin = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+  auth: { persistSession: false },
+  realtime: { transport: ws },
+});
 const db = withEncryption(admin, key);
 
 function fail(what, error) {
@@ -61,7 +60,15 @@ if (!user) {
 }
 const userId = user.id;
 
-const PERSONAL_TABLES = ["time_blocks", "time_block_series", "tasks", "reflections", "schedule_events", "user_learning_events", "preference_refreshes"];
+const PERSONAL_TABLES = [
+  "time_blocks",
+  "time_block_series",
+  "tasks",
+  "reflections",
+  "schedule_events",
+  "user_learning_events",
+  "preference_refreshes",
+];
 
 if (reset) {
   // Blocks first (they point at tasks and series). Linked calendars and their events are left alone.
@@ -73,10 +80,7 @@ if (reset) {
   }
 } else {
   for (const table of ["tasks", "time_blocks", "reflections"]) {
-    const { count, error } = await db
-      .from(table)
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", userId);
+    const { count, error } = await db.from(table).select("id", { count: "exact", head: true }).eq("user_id", userId);
     if (error) fail(`check ${table}`, error);
     if (count > 0) {
       console.error(
@@ -114,17 +118,13 @@ if (taskError) fail("add the tasks", taskError);
 const taskIds = week.tasks.map((t) => tasks.find((row) => row.title === t.title)?.id);
 
 const blocks = [...week.blocks, ...week.sessions(taskIds)];
-const { error: blockError } = await db
-  .from("time_blocks")
-  .insert(blocks.map((b) => ({ user_id: userId, ...b })));
+const { error: blockError } = await db.from("time_blocks").insert(blocks.map((b) => ({ user_id: userId, ...b })));
 if (blockError) fail("add the blocks", blockError);
 
-const { error: reflectionError } = await db
-  .from("reflections")
-  .upsert(
-    week.reflections.map((r) => ({ user_id: userId, ...r })),
-    { onConflict: "user_id,date" },
-  );
+const { error: reflectionError } = await db.from("reflections").upsert(
+  week.reflections.map((r) => ({ user_id: userId, ...r })),
+  { onConflict: "user_id,date" },
+);
 if (reflectionError) fail("add the reflections", reflectionError);
 
 console.log(

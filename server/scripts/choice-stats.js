@@ -29,11 +29,10 @@ if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
   console.error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in server/.env");
   process.exit(1);
 }
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY,
-  { auth: { persistSession: false }, realtime: { transport: ws } },
-);
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+  auth: { persistSession: false },
+  realtime: { transport: ws },
+});
 
 async function readAll(build) {
   const rows = [];
@@ -63,10 +62,7 @@ const accepts = decryptDeep(
 );
 // Only the version and timing are needed, so the (encrypted) preference JSON isn't read.
 const refreshes = await readAll(() =>
-  supabase
-    .from("preference_refreshes")
-    .select("user_id, created_at, source, model_version")
-    .order("created_at"),
+  supabase.from("preference_refreshes").select("user_id, created_at, source, model_version").order("created_at"),
 );
 
 console.log(
