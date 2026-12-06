@@ -1,57 +1,144 @@
-# SmartSched: Student Life Scheduler Built for Balance
+# SmartSched
 
-Link: https://smart-sched-pi.vercel.app/
+SmartSched is a student-focused planning tool for balancing coursework, jobs, travel, rest, and personal commitments. It helps students create realistic study schedules around the commitments they already have.
 
-## Overview
+[Try SmartSched](https://smart-sched-pi.vercel.app/) · [Contributing](./CONTRIBUTING.md) · [Architecture](./ARCHITECTURE.md)
 
-This is a student-focused web application that helps you schedule your day in a way that reflects how life actually works by learning from your experiences.
+## Features
 
-This is not just any other productivity tool, but SmartSched isn't about packing more in. It is about building a schedule that accounts for all of you: your classes, study blocks, gym sessions, job, commute, and the time you spend with people who matter. The goal is a week that's full without being overwhelming, and a routine you can actually sustain across an entire semester.
+- Create tasks with priorities, due dates, and time estimates.
+- Manage daily and weekly schedules, recurring commitments, and travel time.
+- Generate study-plan suggestions around classes, deadlines, availability, and existing commitments.
+- Choose and save a suggested plan to the planner.
+- Import calendar feeds and complete daily reflections.
+- Use survey preferences and observed scheduling behavior to improve how valid plans are ranked.
+- Keep hard scheduling constraints, such as conflicts, availability, and deadlines, enforced by the constraint solver.
 
-Our goal here isn't to help you do more; it is to help you not burn out doing what already matters.
+## Preview
 
-## The Problem
 
-College students juggle more than coursework. Between commuting, working jobs, staying active, and maintaining friendships, finding time to study is genuinely hard. Existing tools either:
+## Tech stack
 
-- Treat the calendar as a productivity grid (eg: Google Calendar, Notion)
-- Focus narrowly on academics (class schedulers, syllabus trackers, eg: Canvas)
-- Optimize for output rather than wellbeing
+- **Frontend:** React, TypeScript, Vite, Material UI, Tailwind CSS
+- **API:** Node.js and Express
+- **Scheduler:** Python and FastAPI
+- **Database and authentication:** Supabase
+- **Preference model:** Optional Hugging Face-hosted model
 
-None of them mold the schedule to your needs, and you end up doing that on your own.
+## Prerequisites
 
-Students who try to fit everything in without a thoughtful system often end up skipping meals, ghosting friends, or cramming at 2am — not because they're lazy, but because seeing the full picture without any support is really hard.
+You will need:
 
-## Our Approach
+- Node.js and npm
+- A Supabase project
+- Access to the deployed scheduler service, or a locally running scheduler
+- Optional: credentials for the hosted preference model
 
-- Consistent, moderate effort over time beats sprint-and-crash cycles.
-- Your shift at work, your gym session, and your coffee with a friend are not obstacles to your schedule; they _are_ your schedule.
-- If your plan leaves no room for rest, your plan is broken.
-- Success isn't finishing your to-do list. It's showing up for yourself and others over the long run.
+## Local setup
 
-## Core Features (Planned)
+Run these commands from the repository root unless otherwise noted.
 
-- Input all your commitments — classes, work shifts, gym sessions, social plans, and commute times and get a unified daily/weekly view that reflects your real life.
-- Account for travel time between locations (campus, gym, workplace, home) so your schedule doesn't assume you can teleport.
-- Based on your energy patterns, free windows, and upcoming deadlines, the app suggests realistic study blocks — without overloading any single day.
-- If your week is looking overloaded(eg: back-to-back obligations, no breaks, insufficient sleep windows), the app flags it and suggests adjustments rather than letting you run yourself into the ground.
-- Gym, social time, and personal downtime are treated as first-class schedule items, not sacrificial blocks that get deleted when things get busy.
+### 1. Install dependencies
 
-What we don't want to become: A rigid productivity optimizer, class registration tool. habit tracker with streaks and gamification pressure, Google Calendar clone
-
-## Target Users
-
-College students — especially those who:
-
-- Commute to campus
-- Hold part-time or full-time jobs alongside their studies
-- Are trying to maintain a social life and physical health
-- Have struggled with burnout, overwhelm, or inconsistent routines
-
-## Development
-
+```sh
+npm install
 ```
+
+### 2. Create and configure Supabase
+
+Create a separate Supabase project for local development.
+
+Link the repository to your project and apply the migrations:
+
+```sh
+npx supabase link --project-ref <your-project-ref>
 npx supabase db push
-npm install && npm run dev
-cd server && npm install && npm start
 ```
+
+### 3. Create environment files
+
+```sh
+cp .env.example .env
+cp server/.env.example server/.env
+```
+
+Configure the following values.
+
+#### Frontend: `.env`
+
+```env
+VITE_SUPABASE_URL=https://<your-project>.supabase.co
+VITE_SUPABASE_ANON_KEY=<your-anon-key>
+VITE_API_URL=http://localhost:3001
+```
+
+#### Backend: `server/.env`
+
+```env
+SUPABASE_URL=https://<your-project>.supabase.co
+SUPABASE_ANON_KEY=<your-anon-key>
+
+SCHEDULER_URL=<scheduler-service-url>
+SERVICE_API_KEY=<shared-scheduler-key>
+
+ENCRYPTION_KEY=<generated-encryption-key>
+```
+
+Generate an encryption key with:
+
+```sh
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+Keep `ENCRYPTION_KEY` private and consistent for the same database. Encrypted data cannot be recovered if this key is lost.
+
+To enable the optional Hugging Face preference model, also configure the values listed in `server/.env.example`:
+
+```env
+MODEL_URL=<hugging-face-model-url>
+MODEL_HF_TOKEN=<hugging-face-token>
+MODEL_API_KEY=<model-api-key>
+```
+
+Without `MODEL_URL`, SmartSched still works using survey and rule-based preferences.
+
+### 4. Configure Supabase Auth
+
+In the Supabase dashboard, configure the authentication settings for local development:
+
+- Add your local frontend URL, usually `http://localhost:5173`, as a redirect URL.
+- Configure email confirmation settings as needed for development.
+
+### 5. Start the app
+
+Open two terminals.
+
+```sh
+# Terminal 1: Express API
+cd server
+npm start
+```
+
+```sh
+# Terminal 2: React frontend
+npm run dev
+```
+
+Open the URL printed by Vite, create an account, and complete the onboarding survey before using the planner.
+
+## Run checks
+
+```sh
+npm test
+npm run format:check
+npm run build
+
+npm test --prefix server
+npm run format:check --prefix server
+```
+
+## Additional documentation
+
+- [Contributing guide](./CONTRIBUTING.md)
+- [Architecture](./ARCHITECTURE.md)
+- [Third-party attributions](./ATTRIBUTIONS.md)

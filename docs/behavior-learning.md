@@ -1,47 +1,55 @@
-# Behavior learning
+# Behavior Learning
 
-SmartSched learns only soft ranking preferences from behavior. The CSP scheduler remains the source of truth for fixed blocks, availability, deadlines, travel, and no-overlap constraints. A learned preference can rank valid plans; it cannot make an invalid calendar valid.
+SmartSched uses behavior data to improve how it ranks schedule suggestions over time.
 
-## Events
+The constraint solver remains responsible for hard scheduling rules, including classes, availability, deadlines, travel time, and overlapping events. The AI only updates soft preferences, such as preferred study times, session length, and estimate adjustments.
 
-`user_learning_events` stores structured, per-user observations (and deliberately excludes task titles and descriptions):
+## Behavior events
 
-- `task_created`: task type, priority, estimate, and due date.
-- `task_edited`: only changed estimate, due date, priority, or type fields.
-- `task_completed`: type, estimate, recorded actual minutes, and due date.
-- `schedule_accepted`: selected option metadata and planned block date/time/type summaries.
-- `study_block_moved`: old and new date/time.
-- `study_block_deleted` / `study_block_skipped`: planned date/time and an optional short reason.
-- `study_block_completed`: reserved for a future per-block completion control. Today, completion is tracked at task level.
+SmartSched records structured learning events for each user in `user_learning_events`. Task titles and descriptions are not included in these events.
 
-RLS permits a signed-in user to select or insert only rows whose `user_id` is their own. The Express server writes these events with the user's Supabase JWT, so this restriction also applies to server aggregation.
+| Event | What it captures |
+| --- | --- |
+| `task_created` | Task type, priority, estimated time, and due date |
+| `task_edited` | Changes to task type, priority, estimate, or due date |
+| `task_completed` | Estimated time, actual time spent, task type, and completion timing |
+| `schedule_accepted` | The selected schedule option and its planned study blocks |
+| `study_block_moved` | The original and updated block date/time |
+| `study_block_deleted` | A planned study block that was removed |
+| `study_block_skipped` | A planned study block that was not completed |
+| `study_block_completed` | Reserved for future per-block completion tracking |
 
-## Refresh and model input
+Users can only access their own learning events through Supabase Row Level Security.
 
-When a user has at least 10 new learning events since the last preference update (or their preferences are missing, survey-stale, or a week old), the next suggestion refreshes rule-derived preferences. `POST /api/preferences/refresh` is also an authenticated manual refresh.
+## How preferences improve
 
-The Hugging Face request is started after the rule preferences are saved and is not awaited by schedule suggestion or manual refresh responses. It receives the survey plus a 90-day aggregate: study hour/day counts, mean session length, estimate-vs-actual ratios by task type, accepted-plan count, move/delete rates, and completion timing. A true acceptance rate is intentionally omitted until rejected suggestions are logged too. It never receives raw event history or task text. If Hugging Face, aggregation, or validation fails, the previously saved valid preferences remain in use.
+SmartSched combines the onboarding survey with recent behavior patterns. It summarizes data from the last 90 days, including:
 
-## Refresh log
+- preferred study hours and days
+- average study-session length
+- estimated versus actual time by task type
+- how often study blocks are moved, skipped, or deleted
+- how early tasks are completed before their due dates
 
-Every refresh adds a `preference_refreshes` row (owner-only RLS, cascades from `profiles`): `source` is `rules` (the rules' JSON, saved straight away), `model` (the model's reply, saved over it in the background) or `fallback` (the model was asked but its reply wasn't used, or it didn't answer), plus the version, the preference JSON (encrypted), what `clean()` fixed, and the model's seconds. `node scripts/choice-stats.js` (in `server/`, service-role key) prints how often option 1/2/3 and each style is picked per preference version.
+After enough new behavior events, or when preferences are outdated, SmartSched refreshes the user’s saved scheduling preferences.
 
-## Preference JSON schema
+## AI preference updates
 
-`profiles.scheduler_preferences` is a JSON object with `summary`, `preferences`, and `adjustments` arrays. Preferences may be `activity_window`, `session_length`, `daily_load`, `min_gap`, `protect_time`, `deadline_buffer`, or `distribution`. Adjustments are `estimate_multiplier` entries keyed by task type. The full canonical schema and Python-side cleaner are in `ml/prefs/schema.py`; Node validates the outer shape, kinds, and numeric bounds before saving model output.
+The backend sends the user’s survey and summarized behavior patterns to the Hugging Face preference model.
 
-## Environment
+The model returns preference JSON that may include:
 
-- `MODEL_URL`: private Hugging Face Gradio Space base URL. Leave unset to disable model calls safely.
-- `MODEL_HF_TOKEN`: Hugging Face access token for the private Space.
-- `MODEL_API_KEY` (or `SERVICE_API_KEY`): shared service key passed to the Space.
-- `SCHEDULER_URL` and `SERVICE_API_KEY`: existing CSP service endpoint/key used for rule/history generation.
+- preferred activity windows, such as evening study time
+- ideal session length
+- preferred spacing between sessions
+- protected time periods
+- deadline buffers
+- task-type estimate multipliers
 
-No frontend variable contains a model URL, token, or key.
+The model does not receive raw task titles, descriptions, or full event history.
 
-## Local check
+## Safe fallback behavior
 
-1. Apply migrations with `npx supabase db push`.
-2. Start the CSP service and `cd server && npm test`.
-3. Start the Express server and frontend, then create/edit/complete tasks, accept a plan, and move/delete task blocks.
-4. Call `POST /api/preferences/refresh` with `{ "now": "YYYY-MM-DDTHH:MM", "tzOffset": 420 }`, authenticated as that user. Inspect `user_learning_events` and `profiles.scheduler_preferences` in local Supabase. With `MODEL_URL` unset, the rule preferences still refresh and scheduling remains available.
+SmartSched continues to generate schedules if the AI model is unavailable, slow, or returns invalid data.
+
+In that case, it uses the user’s existing valid preferences, rule-based preferences, or survey defaults. The CSP scheduler always enforces hard constraints regardless of which preferences are available.

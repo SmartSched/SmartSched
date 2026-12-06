@@ -1,4 +1,4 @@
-# SmartSched — Schedule & Progress
+# SmartSched: Schedule & Progress
 
 ## Progress Log
 
@@ -16,10 +16,10 @@ got pulled forward early:
   not mock data)
 - Row Level Security enabled on all tables (owner-only access via `auth.uid()`)
 - **Pulled forward from Sep 4–18:**
-  - Task input front + back — add tasks, mark complete/incomplete (edit/delete not built yet)
-  - Auth — email/password signup & login via Supabase Auth (not on the original roadmap as a
+  - Task input front + back: add tasks, mark complete/incomplete (edit/delete not built yet)
+  - Auth: email/password signup & login via Supabase Auth (not on the original roadmap as a
     named line item, but required for the rest of this to make sense per-user)
-  - End-of-day review screen — day reflection with 1–5 ratings (Productivity, Mood, Energy,
+  - End-of-day review screen: day reflection with 1–5 ratings (Productivity, Mood, Energy,
     Sleep), saved to Supabase, one entry per day
 - Trimmed scope per direct instruction: removed the Progress and Habits pages, the calendar
   view and Pomodoro timer, and all decorative emoji styling from the original Figma mockup
