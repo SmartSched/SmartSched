@@ -219,6 +219,16 @@ describe("tasks", () => {
     expect(fake.state.queries).toHaveLength(0);
   });
 
+  it("rejects an invalid task type before touching the database", async () => {
+    const res = await request(app)
+      .post("/api/tasks")
+      .set(AUTH)
+      .send({ title: "Essay", type: "bogus", priority: "high" });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe("Invalid task type");
+    expect(fake.state.queries).toHaveLength(0);
+  });
+
   it("sets completed_at when a task is checked off", async () => {
     fake.state.results = [
       { data: { id: "t1", completed: false }, error: null },
