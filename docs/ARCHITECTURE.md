@@ -61,7 +61,7 @@ Over time, it summarizes patterns such as preferred study times, session length,
 
 If the AI model is unavailable, SmartSched continues using saved, rule-based, or survey preferences.
 
-See [Behavior Learning](./docs/behavior-learning.md) for more details.
+See [Behavior Learning](./behavior-learning.md) for more details.
 
 ## Development
 
@@ -69,4 +69,4 @@ The frontend runs with Vite. The Express API defaults to port `3001` and connect
 
 Database changes are stored as Supabase migrations.
 
-See the [README](./README.md#local-setup) for setup and [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution guidelines.
+See the [README](../README.md#local-setup) for setup and [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution guidelines.
