@@ -29,9 +29,9 @@ SmartSched is a student-focused planning tool for balancing coursework, jobs, tr
 You will need:
 
 - Node.js and npm
+- Python 3.10 or newer, if you will run the scheduler locally
 - A Supabase project
 - Access to the deployed scheduler service, or a locally running scheduler
-- Optional: credentials for the hosted preference model
 
 ## Local setup
 
@@ -41,7 +41,19 @@ Run these commands from the repository root unless otherwise noted.
 
 ```sh
 npm install
+npm install --prefix server
 ```
+
+To run the Python scheduler locally, create a virtual environment and install the scheduler's dependencies.
+This is separate from the Node dependencies above:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r ml/csp/requirements.txt
+```
+
+`ml/csp/requirements.txt` belongs to the scheduler service. It is the only Python requirements file needed for normal local development.
 
 ### 2. Create and configure Supabase
 
@@ -91,15 +103,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 
 Keep `ENCRYPTION_KEY` private and consistent for the same database. Encrypted data cannot be recovered if this key is lost.
 
-To enable the optional Hugging Face preference model, also configure the values listed in `server/.env.example`:
-
-```env
-MODEL_URL=<hugging-face-model-url>
-MODEL_HF_TOKEN=<hugging-face-token>
-MODEL_API_KEY=<model-api-key>
-```
-
-Without `MODEL_URL`, SmartSched still works using survey and rule-based preferences.
+Leave the optional `MODEL_*` values in `server/.env.example` unset for local development. SmartSched works using survey and rule-based preferences without the hosted model.
 
 ### 4. Configure Supabase Auth
 
@@ -108,22 +112,31 @@ In the Supabase dashboard, configure the authentication settings for local devel
 - Add your local frontend URL, usually `http://localhost:5173`, as a redirect URL.
 - Configure email confirmation settings as needed for development.
 
-### 5. Start the app
+### 5. Start the app and scheduler
 
-Open two terminals.
+Open three terminals. The scheduler's `SERVICE_API_KEY` must be the same value used in `server/.env`.
 
 ```sh
-# Terminal 1: Express API
+# Terminal 1: Python CSP scheduler
+source .venv/bin/activate
+export SERVICE_API_KEY=<same-value-as-server/.env>
+python3 -m uvicorn api:app --app-dir ml/csp --port 8000
+```
+
+```sh
+# Terminal 2: Express API
 cd server
 npm start
 ```
 
 ```sh
-# Terminal 2: React frontend
+# Terminal 3: React frontend
 npm run dev
 ```
 
 Open the URL printed by Vite, create an account, and complete the onboarding survey before using the planner.
+
+If you use the deployed CSP scheduler instead, skip Terminal 1 and set `SCHEDULER_URL` to that service's URL.
 
 ## Run checks
 
@@ -140,4 +153,5 @@ npm run format:check --prefix server
 
 - [Contributing guide](./docs/CONTRIBUTING.md)
 - [Architecture](./docs/ARCHITECTURE.md)
+- [Behavior learning and preference-model flow](./docs/behavior-learning.md)
 - [Third-party attributions](./docs/ATTRIBUTIONS.md)

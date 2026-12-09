@@ -23,15 +23,16 @@ The frontend uses Supabase Auth directly for sign-in and calls the Express API f
 
 ## Project structure
 
-| Path                    | Purpose                                                                 |
-| ----------------------- | ----------------------------------------------------------------------- |
-| `src/`                  | React frontend, pages, components, and API helpers                      |
-| `server/`               | Express API, validation, scheduling input, behavior learning, and tests |
-| `supabase/migrations/`  | Database schema and security policies                                   |
-| `ml/csp/`               | Constraint-satisfaction scheduler                                       |
-| `ml/prefs/`             | Preference rules, schema, and scoring                                   |
-| `ml/eval/`, `ml/serve/` | Evaluation and optional model-serving tools                             |
-| `docs/`                 | Project documentation                                                   |
+| Path                   | Purpose                                                                   |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `src/`                 | React frontend, pages, components, and API helpers                        |
+| `server/`              | Express API, validation, scheduling input, behavior learning, and tests   |
+| `supabase/migrations/` | Database schema and security policies                                     |
+| `ml/csp/`              | Constraint-satisfaction scheduler and its Python requirements             |
+| `ml/prefs/`            | Preference rules, schema, and scoring                                     |
+| `ml/eval/`             | Scheduler and model evaluation tools                                      |
+| `ml/serve/`            | Hugging Face preference-model service and its Space-specific requirements |
+| `docs/`                | Project documentation                                                     |
 
 ## How it works
 
@@ -57,7 +58,7 @@ The CSP enforces hard rules such as no conflicts, availability, deadlines, and f
 
 SmartSched records structured actions such as task completion, accepted schedules, and moved or deleted study blocks.
 
-Over time, it summarizes patterns such as preferred study times, session length, estimate accuracy, and rescheduling habits. When configured, the Hugging Face model receives the survey, a recent history bundle, and the learning-event summary to update soft scheduling preferences. The history bundle can include task titles and activity labels; the learning-event summary does not include task text.
+Over time, it summarizes patterns such as preferred study times, session length, estimate accuracy, and rescheduling habits. When configured, the Hugging Face model receives the survey, a recent history bundle, and the learning-event summary to update soft scheduling preferences. The history bundle can include task titles and activity labels; the learning-event summary never includes task text.
 
 If the AI model is unavailable, SmartSched continues using saved, rule-based, or survey preferences.
 
@@ -65,7 +66,7 @@ See [Behavior Learning](./behavior-learning.md) for more details.
 
 ## Development
 
-The frontend runs with Vite. The Express API defaults to port `3001` and connects to the scheduler using `SCHEDULER_URL` and `SERVICE_API_KEY`.
+The frontend runs with Vite. The Express API defaults to port `3001` and connects to the scheduler using `SCHEDULER_URL` and `SERVICE_API_KEY`. For a local scheduler, install `ml/csp/requirements.txt` and run `python3 -m uvicorn api:app --app-dir ml/csp --port 8000`.
 
 Database changes are stored as Supabase migrations.
 
