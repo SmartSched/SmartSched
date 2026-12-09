@@ -1,10 +1,20 @@
 import { useState } from 'react';
-import { Card, CardContent, Typography, Box, Button, Checkbox, FormControlLabel, Alert } from '@mui/material';
+import {
+  Card,
+  CardContent,
+  Typography,
+  Box,
+  Button,
+  Checkbox,
+  FormControlLabel,
+  Alert,
+  Link as MuiLink,
+} from '@mui/material';
 import { format } from 'date-fns';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../../app/lib/AuthContext';
 import { useProfile } from '../../../app/lib/ProfileContext';
-import { CONSENT_INTRO, CONSENT_SECTIONS, needsConsent } from '../../../app/lib/consent';
+import { CONSENT_CONTACT_EMAIL, CONSENT_INTRO, CONSENT_SECTIONS, needsConsent } from '../../../app/lib/consent';
 import { colors } from '../../../app/theme';
 
 // #31 Shown before anything else after logging in, until the tester agrees to the current text. Once they
@@ -61,6 +71,19 @@ export function ConsentPage() {
               </Box>
             </Box>
           ))}
+
+          <Box>
+            <Typography variant="h6" component="h2" sx={{ mb: 0.5 }}>
+              Questions
+            </Typography>
+            <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+              For any questions about testing or your data, contact us at{' '}
+              <MuiLink href={`mailto:${CONSENT_CONTACT_EMAIL}`} sx={{ color: colors.accent600 }}>
+                {CONSENT_CONTACT_EMAIL}
+              </MuiLink>
+              .
+            </Typography>
+          </Box>
         </CardContent>
       </Card>
 

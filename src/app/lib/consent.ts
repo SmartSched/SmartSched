@@ -2,6 +2,9 @@
 // changes in a way testers should see: everyone who agreed to an older version is asked again.
 export const CONSENT_VERSION = '2026-10-26';
 
+// Shown at the end of the consent text, as a mailto link.
+export const CONSENT_CONTACT_EMAIL = 'smart.sched.calpoly@gmail.com';
+
 export const CONSENT_INTRO =
   'SmartSched is a senior project. While you test it, the app stores what you put into it so it can plan ' +
   'your week, and so the planner can be improved after testing.';
