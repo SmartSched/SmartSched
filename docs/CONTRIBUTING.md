@@ -6,7 +6,7 @@ Thanks for helping improve SmartSched. Contributions can include bug fixes, acce
 
 1. Check existing issues and pull requests for related work. For substantial changes, open an issue first with the problem and proposed approach.
 2. Fork the repository, clone your fork, and create a descriptive branch.
-3. Follow the [local setup instructions](./README.md#local-setup). Use your own Supabase development project or local instance with test data.
+3. Follow the [local setup instructions](../README.md#local-setup). Use your own Supabase development project or local instance with test data.
 4. Make a focused change. Add or update tests when they help verify behavior, and update documentation when setup, functionality, or architecture changes.
 
 ## Before opening a pull request

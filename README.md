@@ -2,7 +2,7 @@
 
 SmartSched is a student-focused planning tool for balancing coursework, jobs, travel, rest, and personal commitments. It helps students create realistic study schedules around the commitments they already have.
 
-[Try SmartSched](https://smart-sched-pi.vercel.app/) · [Contributing](./CONTRIBUTING.md) · [Architecture](./ARCHITECTURE.md)
+[Try SmartSched](https://smart-sched-pi.vercel.app/) · [Contributing](./docs/CONTRIBUTING.md) · [Architecture](./docs/ARCHITECTURE.md)
 
 ## Features
 
@@ -15,7 +15,6 @@ SmartSched is a student-focused planning tool for balancing coursework, jobs, tr
 - Keep hard scheduling constraints, such as conflicts, availability, and deadlines, enforced by the constraint solver.
 
 ## Preview
-
 
 ## Tech stack
 
@@ -139,6 +138,6 @@ npm run format:check --prefix server
 
 ## Additional documentation
 
-- [Contributing guide](./CONTRIBUTING.md)
-- [Architecture](./ARCHITECTURE.md)
-- [Third-party attributions](./ATTRIBUTIONS.md)
+- [Contributing guide](./docs/CONTRIBUTING.md)
+- [Architecture](./docs/ARCHITECTURE.md)
+- [Third-party attributions](./docs/ATTRIBUTIONS.md)

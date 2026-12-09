@@ -8,16 +8,16 @@ The constraint solver remains responsible for hard scheduling rules, including c
 
 SmartSched records structured learning events for each user in `user_learning_events`. Task titles and descriptions are not included in these events.
 
-| Event | What it captures |
-| --- | --- |
-| `task_created` | Task type, priority, estimated time, and due date |
-| `task_edited` | Changes to task type, priority, estimate, or due date |
-| `task_completed` | Estimated time, actual time spent, task type, and completion timing |
-| `schedule_accepted` | The selected schedule option and its planned study blocks |
-| `study_block_moved` | The original and updated block date/time |
-| `study_block_deleted` | A planned study block that was removed |
-| `study_block_skipped` | A planned study block that was not completed |
-| `study_block_completed` | Reserved for future per-block completion tracking |
+| Event                   | What it captures                                                    |
+| ----------------------- | ------------------------------------------------------------------- |
+| `task_created`          | Task type, priority, estimated time, and due date                   |
+| `task_edited`           | Changes to task type, priority, estimate, or due date               |
+| `task_completed`        | Estimated time, actual time spent, task type, and completion timing |
+| `schedule_accepted`     | The selected schedule option and its planned study blocks           |
+| `study_block_moved`     | The original and updated block date/time                            |
+| `study_block_deleted`   | A planned study block that was removed                              |
+| `study_block_skipped`   | A planned study block that was not completed                        |
+| `study_block_completed` | Reserved for future per-block completion tracking                   |
 
 Users can only access their own learning events through Supabase Row Level Security.
 
