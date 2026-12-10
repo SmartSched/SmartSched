@@ -258,6 +258,46 @@ export function validateAvatar(value) {
   return { avatar: value };
 }
 
+export const TASK_TYPES = ["homework", "exam", "project", "work", "study"];
+export const TASK_PRIORITIES = ["high", "medium", "low"];
+
+// Returns { task } with the validated fields, or { error } describing the first problem.
+// With partial: true (PATCH), only fields present in input are checked.
+export function validateTask(input, { partial = false } = {}) {
+  if (!input || typeof input !== "object") return { error: "Task details are required" };
+  const task = {};
+
+  if (!partial || input.type !== undefined) {
+    if (!TASK_TYPES.includes(input.type)) return { error: "Invalid task type" };
+    task.type = input.type;
+  }
+
+  if (!partial || input.priority !== undefined) {
+    if (!TASK_PRIORITIES.includes(input.priority)) return { error: "Invalid task priority" };
+    task.priority = input.priority;
+  }
+
+  if (input.estimated_time !== undefined) {
+    if (input.estimated_time !== null && (!Number.isInteger(input.estimated_time) || input.estimated_time <= 0)) {
+      return { error: "Estimated time must be a whole number of minutes greater than 0" };
+    }
+    task.estimated_time = input.estimated_time;
+  }
+
+  if (input.due_date !== undefined) {
+    if (
+      input.due_date !== null &&
+      input.due_date !== "" &&
+      (typeof input.due_date !== "string" || Number.isNaN(Date.parse(input.due_date)))
+    ) {
+      return { error: "Due date must be a valid date" };
+    }
+    task.due_date = input.due_date === "" ? null : input.due_date;
+  }
+
+  return { task };
+}
+
 // Minutes a finished task actually took: a whole number from 0 up to a week.
 export function isValidTimeSpent(value) {
   return Number.isInteger(value) && value >= 0 && value <= 7 * 24 * 60;

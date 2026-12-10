@@ -6,6 +6,7 @@ import {
   validateRatings,
   validateSeries,
   validateSurvey,
+  validateTask,
   validateTimeBlock,
   validateTravel,
 } from "../validation.js";
@@ -168,6 +169,68 @@ describe("isValidTimeSpent", () => {
     expect(isValidTimeSpent(-5)).toBe(false);
     expect(isValidTimeSpent(12.5)).toBe(false);
     expect(isValidTimeSpent("60")).toBe(false);
+  });
+});
+
+describe("validateTask", () => {
+  const valid = {
+    type: "homework",
+    priority: "high",
+    estimated_time: 60,
+    due_date: "2026-10-25T23:59:00Z",
+  };
+
+  it("accepts a valid full task", () => {
+    expect(validateTask(valid)).toEqual({ task: valid });
+  });
+
+  it("allows optional estimated_time and due_date to be omitted or cleared", () => {
+    expect(validateTask({ type: "study", priority: "low" })).toEqual({
+      task: { type: "study", priority: "low" },
+    });
+    expect(validateTask({ type: "exam", priority: "medium", estimated_time: null, due_date: null })).toEqual({
+      task: { type: "exam", priority: "medium", estimated_time: null, due_date: null },
+    });
+    expect(validateTask({ type: "project", priority: "high", due_date: "" })).toEqual({
+      task: { type: "project", priority: "high", due_date: null },
+    });
+  });
+
+  it("rejects invalid or missing type and priority", () => {
+    expect(validateTask({ ...valid, type: "bogus" })).toEqual({ error: "Invalid task type" });
+    expect(validateTask({ priority: "high" })).toEqual({ error: "Invalid task type" });
+    expect(validateTask({ ...valid, priority: "urgent" })).toEqual({ error: "Invalid task priority" });
+    expect(validateTask({ type: "work" })).toEqual({ error: "Invalid task priority" });
+  });
+
+  it("rejects negative, zero, fractional, or non-numeric estimated_time", () => {
+    for (const estimated_time of [-15, 0, 12.5, "30"]) {
+      expect(validateTask({ ...valid, estimated_time })).toEqual({
+        error: "Estimated time must be a whole number of minutes greater than 0",
+      });
+    }
+  });
+
+  it("rejects an unreadable or non-string due_date", () => {
+    for (const due_date of ["not-a-date", 12345, {}]) {
+      expect(validateTask({ ...valid, due_date })).toEqual({
+        error: "Due date must be a valid date",
+      });
+    }
+  });
+
+  it("checks only sent fields in partial mode, and lets an empty object pass", () => {
+    expect(validateTask({}, { partial: true })).toEqual({ task: {} });
+    expect(validateTask({ completed: true }, { partial: true })).toEqual({ task: {} });
+    expect(validateTask({ type: "work" }, { partial: true })).toEqual({ task: { type: "work" } });
+    expect(validateTask({ type: "bogus" }, { partial: true })).toEqual({ error: "Invalid task type" });
+    expect(validateTask({ priority: "urgent" }, { partial: true })).toEqual({ error: "Invalid task priority" });
+    expect(validateTask({ estimated_time: 0 }, { partial: true })).toEqual({
+      error: "Estimated time must be a whole number of minutes greater than 0",
+    });
+    expect(validateTask({ due_date: "not-a-date" }, { partial: true })).toEqual({
+      error: "Due date must be a valid date",
+    });
   });
 });
 
