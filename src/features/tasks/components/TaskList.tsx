@@ -95,6 +95,13 @@ function capitalize(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+function minutesLabel(minutes: number) {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `${hours} h ${rest} min` : `${hours} h`;
+}
+
 function ratioText(ratio: EstimateRatio) {
   return `${ratio.ratio}× your estimate`;
 }
@@ -542,7 +549,7 @@ export function TaskList() {
               <Chip
                 size="small"
                 variant="outlined"
-                label={`About ${task.estimated_time} min`}
+                label={`About ${minutesLabel(task.estimated_time)}`}
                 sx={{ color: 'text.secondary' }}
               />
             )}
@@ -550,7 +557,7 @@ export function TaskList() {
               <Chip
                 size="small"
                 variant="outlined"
-                label={`Took ${task.time_spent} min`}
+                label={`Took ${minutesLabel(task.time_spent)}`}
                 sx={{ color: 'text.secondary' }}
               />
             )}
