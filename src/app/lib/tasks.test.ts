@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { estimateRatios, sortTasks, type Task } from './tasks';
+import { estimateRatios, minutesLabel, sortTasks, type Task } from './tasks';
+
+describe('minutesLabel', () => {
+  it('formats minutes under an hour', () => {
+    expect(minutesLabel(45)).toBe('45 min');
+  });
+
+  it('formats exactly one hour', () => {
+    expect(minutesLabel(60)).toBe('1 h');
+  });
+
+  it('formats hours and remaining minutes', () => {
+    expect(minutesLabel(90)).toBe('1 h 30 min');
+  });
+});
 
 function task(id: string, fields: Partial<Task> = {}): Task {
   return {

@@ -14,6 +14,13 @@ export interface Task {
   time_spent: number; // minutes it actually took, 0 until someone records it
 }
 
+export function minutesLabel(minutes: number) {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `${hours} h ${rest} min` : `${hours} h`;
+}
+
 const PRIORITY_RANK: Record<string, number> = { high: 0, medium: 1, low: 2 };
 
 // Unfinished first (soonest due, undated last, then priority, then newest); finished below, most recently finished first.
