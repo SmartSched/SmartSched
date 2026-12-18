@@ -7,7 +7,7 @@ import { useAuth } from '../../../app/lib/AuthContext';
 import { useProfile } from '../../../app/lib/ProfileContext';
 import { apiPatch } from '../../../app/lib/api';
 import { useToday } from '../../../app/lib/today';
-import { sortTasks, type Task } from '../../../app/lib/tasks';
+import { minutesLabel, sortTasks, type Task } from '../../../app/lib/tasks';
 import { toMinutes, type BlockTask, type TimeBlock } from '../../../app/lib/planner';
 import { findOpenSlot, missedTaskBlocks, type Slot } from '../../../app/lib/reschedule';
 import { readLeftBlocks, saveLeftBlocks } from '../../../app/lib/leftBlocks';
@@ -40,13 +40,6 @@ function slotText(slot: Pick<Slot, 'date' | 'start_time' | 'end_time'>, today: s
 
 function blockTitle(block: TimeBlock) {
   return block.task?.title ?? block.activity;
-}
-
-function minutesLabel(minutes: number) {
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest ? `${hours} h ${rest} min` : `${hours} h`;
 }
 
 // "Due today, 11:59 PM", "Overdue · Mon, Nov 2", "Due Fri, Nov 6". Urgent means overdue or due within a day.

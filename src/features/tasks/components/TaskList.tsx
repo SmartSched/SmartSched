@@ -45,7 +45,7 @@ import { useProfile } from '../../../app/lib/ProfileContext';
 import { downtimeRanges } from '../../../app/lib/downtime';
 import type { TimeBlock } from '../../../app/lib/planner';
 import { MiniWeek } from '../../planner/components/MiniWeek';
-import { estimateRatios, sortTasks, type EstimateRatio, type Task } from '../../../app/lib/tasks';
+import { estimateRatios, minutesLabel, sortTasks, type EstimateRatio, type Task } from '../../../app/lib/tasks';
 import { localNow } from '../../../app/lib/today';
 import { useTasks, type TaskPayload } from '../hooks/useTasks';
 import { useCurrentTime } from '../../../shared/hooks/useCurrentTime';
@@ -93,13 +93,6 @@ type Ratios = ReturnType<typeof estimateRatios>;
 
 function capitalize(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-function minutesLabel(minutes: number) {
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest ? `${hours} h ${rest} min` : `${hours} h`;
 }
 
 function ratioText(ratio: EstimateRatio) {
@@ -702,7 +695,10 @@ export function TaskList() {
                     <Typography variant="body2" sx={{ mt: 1, color: colors.warningInk }}>
                       Not enough time this week for:{' '}
                       {plan.unscheduled
-                        .map((u: any) => `${tasks.find((t) => t.id === u.task)?.title ?? 'a task'} (${u.minutes} min)`)
+                        .map(
+                          (u: any) =>
+                            `${tasks.find((t) => t.id === u.task)?.title ?? 'a task'} (${minutesLabel(u.minutes)})`,
+                        )
                         .join(', ')}
                     </Typography>
                   )}
