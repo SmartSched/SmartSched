@@ -10,7 +10,8 @@
 
 <!--
 Tick every box by changing [ ] to [x]. The "PR checklist" check fails until all boxes are ticked.
-For "If …" items that don't apply to your change, tick them anyway.
+Boxes that don't start with "If" are required for every PR: do them, then tick them.
+Boxes that start with "If": do them when they apply to your change; when they don't, tick them anyway.
 -->
 
 - [ ] I starred the repo
