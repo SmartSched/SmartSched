@@ -292,6 +292,31 @@ function AppShell() {
         pb: showNav && isMobile ? `${TAB_BAR_HEIGHT + 16}px` : 0,
       }}
     >
+      <Box
+        component="a"
+        href="#main"
+        sx={{
+          position: 'fixed',
+          top: -120,
+          left: 16,
+          zIndex: (t) => t.zIndex.modal + 1,
+          px: 2,
+          py: 1,
+          borderRadius: 1.5,
+          bgcolor: colors.accent600,
+          color: colors.surface,
+          fontWeight: 700,
+          fontSize: 14,
+          textDecoration: 'none',
+          '&:focus': {
+            top: 16,
+            outline: `2px solid ${colors.surface}`,
+            outlineOffset: 2,
+          },
+        }}
+      >
+        Skip to content
+      </Box>
       <BuddyFavicon buddy={juice.buddy} accent={accent} />
       <AppBar
         position="sticky"
@@ -322,7 +347,18 @@ function AppShell() {
         </Toolbar>
       </AppBar>
 
-      <Container maxWidth={false} sx={{ maxWidth: 1376, py: { xs: 3, sm: 4 }, px: { xs: 2, sm: 3 } }}>
+      <Container
+        component="main"
+        id="main"
+        tabIndex={-1}
+        maxWidth={false}
+        sx={{
+          maxWidth: 1376,
+          py: { xs: 3, sm: 4 },
+          px: { xs: 2, sm: 3 },
+          '&:focus': { outline: 'none' },
+        }}
+      >
         {/* Keyed by path so each page fades in when you switch. */}
         <Box key={location.pathname} sx={{ animation: 'pageIn 0.2s ease-out' }}>
           <Routes>
