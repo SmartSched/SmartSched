@@ -271,6 +271,12 @@ function AppShell() {
   const showBlob = showNav && juice.blob && !['/survey', '/consent'].includes(location.pathname);
 
   useEffect(() => {
+    if (!location.hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [location.pathname]);
+
+  useEffect(() => {
     document.title = titleForRoute(location.pathname, Boolean(user));
   }, [location.pathname, user]);
 
