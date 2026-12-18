@@ -157,7 +157,12 @@ export function LandingPage() {
             >
               Log in
             </Button>
-            <Button component={Link} to="/auth" variant="contained" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
+            <Button
+              component={Link}
+              to="/auth?mode=signup"
+              variant="contained"
+              sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+            >
               Get started
             </Button>
           </Stack>

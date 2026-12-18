@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../../../app/lib/AuthContext';
+import { authModeFromSearchParams, type AuthMode } from '../lib/authMode';
 
-export type AuthMode = 'signup' | 'login' | 'forgot';
+export type { AuthMode };
 export const MIN_PASSWORD_LENGTH = 6;
 
 /** Encapsulates authentication form state and redirects, leaving AuthPage presentational. */
 export function useAuthForm() {
-  const [mode, setMode] = useState<AuthMode>('login');
+  const [searchParams] = useSearchParams();
+  const [mode, setMode] = useState<AuthMode>(() => authModeFromSearchParams(searchParams));
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
