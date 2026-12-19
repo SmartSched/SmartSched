@@ -103,6 +103,7 @@ export function ResetPasswordPage() {
                 type="email"
                 value={resendEmail}
                 onChange={(e) => setResendEmail(e.target.value)}
+                autoComplete="email"
                 required
                 fullWidth
               />
@@ -143,6 +144,7 @@ export function ResetPasswordPage() {
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
               required
               fullWidth
               helperText={

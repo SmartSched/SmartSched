@@ -69,13 +69,21 @@ export function AuthPage() {
 
           <Box component="form" onSubmit={form.submit} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             {mode === 'signup' && (
-              <TextField label="Name" value={name} onChange={(e) => form.setName(e.target.value)} required fullWidth />
+              <TextField
+                label="Name"
+                value={name}
+                onChange={(e) => form.setName(e.target.value)}
+                autoComplete="name"
+                required
+                fullWidth
+              />
             )}
             <TextField
               label="Email"
               type="email"
               value={email}
               onChange={(e) => form.setEmail(e.target.value)}
+              autoComplete="email"
               required
               fullWidth
             />
@@ -85,6 +93,7 @@ export function AuthPage() {
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => form.setPassword(e.target.value)}
+                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                 required
                 fullWidth
                 error={passwordTooShort}
