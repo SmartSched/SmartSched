@@ -1,5 +1,7 @@
 # SmartSched
 
+[![GitHub stars](https://img.shields.io/github/stars/SmartSched/SmartSched?style=social)](https://github.com/SmartSched/SmartSched/stargazers)
+
 SmartSched is a student-focused planning tool for balancing coursework, jobs, travel, rest, and personal commitments. It helps students create realistic study schedules around the commitments they already have.
 
 [Try SmartSched](https://smart-sched-pi.vercel.app/) · [Watch the demo](https://www.youtube.com/watch?v=bPspeDZdhfs) · [Contributing](./docs/CONTRIBUTING.md) · [Architecture](./docs/ARCHITECTURE.md)
