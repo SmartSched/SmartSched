@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { apiGet } from '../../../app/lib/api';
 import { useProfile } from '../../../app/lib/ProfileContext';
 import { FOCUS_TIMES, WORK_SESSIONS, formatWakeTime, labelFor } from '../../../app/lib/survey';
-import type { Task } from '../../../app/lib/tasks';
+import { minutesLabel, type Task } from '../../../app/lib/tasks';
 import type { TimeBlock } from '../../../app/lib/planner';
 import { colors } from '../../../app/theme';
 import { EmptyState, ListSkeleton } from '../../../shared/components/States';
@@ -31,13 +31,6 @@ const TASK_TYPE_LABELS: Record<Task['type'], string> = {
   work: 'Work tasks',
   study: 'Study',
 };
-
-function duration(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (!hours) return `${rest} min`;
-  return rest ? `${hours} h ${rest} min` : `${hours} h`;
-}
 
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
@@ -204,7 +197,7 @@ export function ReflectionInsights({ today, version }: { today: string; version:
                         {TASK_TYPE_LABELS[row.type]}
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        usually {duration(row.averageMinutes)}
+                        usually {minutesLabel(row.averageMinutes)}
                         {row.ratio !== null && `, ${row.ratio}× your estimate`} · {row.count} finished
                       </Typography>
                     </Box>

@@ -45,7 +45,7 @@ import { useProfile } from '../../../app/lib/ProfileContext';
 import { downtimeRanges } from '../../../app/lib/downtime';
 import type { TimeBlock } from '../../../app/lib/planner';
 import { MiniWeek } from '../../planner/components/MiniWeek';
-import { estimateRatios, sortTasks, type EstimateRatio, type Task } from '../../../app/lib/tasks';
+import { estimateRatios, minutesLabel, sortTasks, type EstimateRatio, type Task } from '../../../app/lib/tasks';
 import { localNow } from '../../../app/lib/today';
 import { useTasks, type TaskPayload } from '../hooks/useTasks';
 import { useCurrentTime } from '../../../shared/hooks/useCurrentTime';
@@ -542,7 +542,7 @@ export function TaskList() {
               <Chip
                 size="small"
                 variant="outlined"
-                label={`About ${task.estimated_time} min`}
+                label={`About ${minutesLabel(task.estimated_time)}`}
                 sx={{ color: 'text.secondary' }}
               />
             )}
@@ -550,7 +550,7 @@ export function TaskList() {
               <Chip
                 size="small"
                 variant="outlined"
-                label={`Took ${task.time_spent} min`}
+                label={`Took ${minutesLabel(task.time_spent)}`}
                 sx={{ color: 'text.secondary' }}
               />
             )}
@@ -695,7 +695,10 @@ export function TaskList() {
                     <Typography variant="body2" sx={{ mt: 1, color: colors.warningInk }}>
                       Not enough time this week for:{' '}
                       {plan.unscheduled
-                        .map((u: any) => `${tasks.find((t) => t.id === u.task)?.title ?? 'a task'} (${u.minutes} min)`)
+                        .map(
+                          (u: any) =>
+                            `${tasks.find((t) => t.id === u.task)?.title ?? 'a task'} (${minutesLabel(u.minutes)})`,
+                        )
                         .join(', ')}
                     </Typography>
                   )}
